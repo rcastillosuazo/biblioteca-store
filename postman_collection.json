@@ -1,0 +1,300 @@
+{
+  "info": {
+    "name": "Library Management System",
+    "description": "Colección para probar el flujo completo: auth → users → books → loans\n\nServicio A (Spring Boot): http://localhost:8080\nServicio B (Go): http://localhost:8081\n\nVariables de entorno requeridas:\n- baseUrlA: http://localhost:8080\n- baseUrlB: http://localhost:8081\n- jwt: (se llena automáticamente tras login)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrlA", "value": "http://localhost:8080" },
+    { "key": "baseUrlB", "value": "http://localhost:8081" },
+    { "key": "jwt", "value": "" },
+    { "key": "bookId", "value": "" },
+    { "key": "loanId", "value": "" },
+    { "key": "userId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Register User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var json = pm.response.json();",
+              "    pm.collectionVariables.set('jwt', json.token);",
+              "    pm.collectionVariables.set('userId', json.userId);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrlA}}/api/auth/register",
+          "host": ["{{baseUrlA}}"],
+          "path": ["api", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "2. Auth - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var json = pm.response.json();",
+              "    pm.collectionVariables.set('jwt', json.token);",
+              "    pm.collectionVariables.set('userId', json.userId);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrlA}}/api/auth/login",
+          "host": ["{{baseUrlA}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "3. Admin - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var json = pm.response.json();",
+              "    pm.collectionVariables.set('jwt', json.token);",
+              "    pm.collectionVariables.set('userId', json.userId);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@library.com\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrlA}}/api/auth/login",
+          "host": ["{{baseUrlA}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "4. Create Book (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var json = pm.response.json();",
+              "    pm.collectionVariables.set('bookId', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Cien Años de Soledad\",\n  \"author\": \"Gabriel García Márquez\",\n  \"isbn\": \"978-84-376-0494-7\",\n  \"year\": 1967,\n  \"genre\": \"Realismo Mágico\",\n  \"copies\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrlA}}/api/books",
+          "host": ["{{baseUrlA}}"],
+          "path": ["api", "books"]
+        }
+      }
+    },
+    {
+      "name": "5. List Books with Filters",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrlA}}/api/books?page=0&size=10&author=García&genre=Realismo&available=true",
+          "host": ["{{baseUrlA}}"],
+          "path": ["api", "books"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "10" },
+            { "key": "author", "value": "García" },
+            { "key": "genre", "value": "Realismo" },
+            { "key": "available", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Get Book by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrlA}}/api/books/{{bookId}}",
+          "host": ["{{baseUrlA}}"],
+          "path": ["api", "books", "{{bookId}}"]
+        }
+      }
+    },
+    {
+      "name": "7. Register Loan (User → Service B)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var json = pm.response.json();",
+              "    pm.collectionVariables.set('loanId', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": \"{{bookId}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrlB}}/api/loans",
+          "host": ["{{baseUrlB}}"],
+          "path": ["api", "loans"]
+        }
+      }
+    },
+    {
+      "name": "8. List Active Loans",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrlB}}/api/loans/active?page=1&limit=20",
+          "host": ["{{baseUrlB}}"],
+          "path": ["api", "loans", "active"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "20" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Return Loan",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrlB}}/api/loans/{{loanId}}/return",
+          "host": ["{{baseUrlB}}"],
+          "path": ["api", "loans", "{{loanId}}", "return"]
+        }
+      }
+    },
+    {
+      "name": "10. List Loan History",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrlB}}/api/loans/history?page=1&limit=20",
+          "host": ["{{baseUrlB}}"],
+          "path": ["api", "loans", "history"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "20" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Error: Register Loan with Invalid JWT",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer invalid-token" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": \"{{bookId}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrlB}}/api/loans",
+          "host": ["{{baseUrlB}}"],
+          "path": ["api", "loans"]
+        }
+      }
+    },
+    {
+      "name": "12. Error: Register Loan with Invalid Book",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{jwt}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookId\": \"00000000-0000-0000-0000-000000000000\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrlB}}/api/loans",
+          "host": ["{{baseUrlB}}"],
+          "path": ["api", "loans"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+.git
+.gitignore
+*.md
+.env
+.env.*
+.vscode
+.idea
+.DS_Store
+*_test.go
+../service-a/
+docker-compose.yml
+.env.example
+postman_collection.json
+CHECKLIST.md
+PRUEBA_TECNICA.pdf

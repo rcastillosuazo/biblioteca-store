@@ -1,0 +1,76 @@
+services:
+  postgres-a:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_A_NAME}
+      POSTGRES_USER: ${DB_A_USER}
+      POSTGRES_PASSWORD: ${DB_A_PASSWORD}
+    volumes:
+      - pgdata-a:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_A_USER} -d ${DB_A_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - library-network
+
+  postgres-b:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_B_NAME}
+      POSTGRES_USER: ${DB_B_USER}
+      POSTGRES_PASSWORD: ${DB_B_PASSWORD}
+    volumes:
+      - pgdata-b:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_B_USER} -d ${DB_B_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - library-network
+
+  service-a:
+    build: ./service-a
+    ports:
+      - "${SERVER_PORT_A:-8080}:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-a:5432/${DB_A_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_A_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_A_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      SERVER_PORT: 8080
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres-a:
+        condition: service_healthy
+    networks:
+      - library-network
+
+  service-b:
+    build: ./service-b
+    ports:
+      - "${SERVER_PORT_B:-8081}:8081"
+    environment:
+      DB_B_HOST: postgres-b
+      DB_B_PORT: ${DB_B_PORT}
+      DB_B_USER: ${DB_B_USER}
+      DB_B_PASSWORD: ${DB_B_PASSWORD}
+      DB_B_NAME: ${DB_B_NAME}
+      SERVICE_A_URL: http://service-a:8080
+      SERVER_PORT: ${SERVER_PORT_B:-8081}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres-b:
+        condition: service_healthy
+    networks:
+      - library-network
+
+volumes:
+  pgdata-a:
+  pgdata-b:
+
+networks:
+  library-network:
+    driver: bridge
